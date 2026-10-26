@@ -1,0 +1,3 @@
+# 包中的配置项
+PI = 3.1415926
+NAME = "WHl-AI-PROJECT"
