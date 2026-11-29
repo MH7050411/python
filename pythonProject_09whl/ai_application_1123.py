@@ -1,7 +1,7 @@
 import json
 
 import streamlit as st
-from openai import OpenAI
+from openai import OpenAI, api_key
 import datetime
 import os
 
@@ -42,6 +42,46 @@ def save_session():
         with open(f"sessions/{st.session_state.current_session}.json", "w", encoding="utf-8") as f:
             json.dump(session_data, f, ensure_ascii=False, indent=4)
 
+# 加载左右会话列表信息，返回一个有会话名称的列表
+def load_sessions():
+    session_list = []
+    if os.path.exists("sessions"):
+        # 读取sessions目录下的所有文件
+        file_list = os.listdir("sessions")
+        for file in file_list: # 2026-11-16_11-24-48.json
+            if file.endswith(".json"):
+                session_list.append(file[0:-5])
+        # 按照时间的先后顺序倒序排列会话，越新的会话越靠上显示
+        session_list.sort(reverse=True)
+    return session_list
+
+def load_current_session(session_name):
+    try:
+        if os.path.exists(f"sessions/{session_name}.json"):
+            # 读取会话数据
+            with open(f"sessions/{session_name}.json", "r", encoding="utf-8") as f:
+                session_data = json.load(f)
+                st.session_state.nick_name = session_data["nick_name"]
+                st.session_state.character = session_data["character"]
+                st.session_state.messages = session_data["messages"]
+                st.session_state.current_session = session_data["current_session"]
+    except Exception as e:
+        st.error("加载会话失败！")
+
+# 删除会话
+def delete_session(session_name):
+    try:
+        if os.path.exists(f"sessions/{session_name}.json"):
+            # 删除会话的数据文件
+            os.remove(f"sessions/{session_name}.json")
+            # 如果删除的会话是当前会话，则我们要更新缓存
+            if session_name == st.session_state.current_session:
+                st.session_state.messages = []
+                st.session_state.current_session = generate_session_name()
+    except Exception as e:
+        st.error("删除会话失败！")
+
+
 # 系统提示词
 SYSTEM_PROMPT = system_prompt = """
         你叫 %s ，现在是用户的朋友，请完全代入朋友角色。
@@ -71,6 +111,11 @@ if "character" not in st.session_state:
 if "current_session" not in st.session_state:
     st.session_state.current_session = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
 
+# 大标题
+st.title("AI application")
+# logo
+# st.logo("")
+
 
 # 展示所有聊天记录
 # st.session_state.messages ---->
@@ -78,20 +123,24 @@ if "current_session" not in st.session_state:
 # {"role": "assistant", "content": 大模型返回结果1}，
 # {"role": "user", "content": 用户问题2}，
 # {"role": "assistant", "content": 大模型返回结果2}，
+
+# 显示聊天信息
+st.text(f"会话名称：{st.session_state.current_session}")
+
 for message in st.session_state.messages:
     st.chat_message(message["role"]).write(message["content"])
 
 
 # 创建HTTP client
+# api_key存到环境变量里
+# api_key = os.getenv("api_key")
 client = OpenAI(
-    api_key="sk-ctkjylwungtmvnohekuterenoodklqtjanrugpobpzxlebbz",
+    api_key=os.getenv("SILICON_API_KEY"),
+    # api_key = api_key,
     base_url="https://api.siliconflow.cn/v1"
 )
 
-# 大标题
-st.title("AI application")
-# logo
-# st.logo("")
+
 # 侧边栏
 # st.sidebar.subheader("伴侣信息")
 # nick_name = st.sidebar.text_input("昵称")
@@ -109,6 +158,30 @@ with st.sidebar:
             save_session()
             # 在清空缓存之后，需要手动重新渲染我们的页面
             st.rerun()
+
+    # 会话历史
+    st.text("会话历史")
+    session_list = load_sessions()
+    for session in session_list:
+        # st.button(session, width="stretch", icon = "💬")
+        # st.button("", width="stretch", icon="❌️")
+        col1, col2 = st.columns([4,1])
+        with col1:
+            # 加载会话信息
+            # 三元运算符：---> 值1 if 条件 else 值2
+            # 实现按钮显示高亮
+            if st.button(session, width="stretch", icon = "💬", key=f"load_{session}",type="primary" if session == st.session_state.current_session else "secondary"):
+                load_current_session(session)
+                st.rerun()
+        with col2:
+            # 删除会话信息
+            if st.button("", width="stretch", icon="❌️", key=f"delete_{session}"):
+                delete_session(session)
+                st.rerun()
+
+# st.divider()
+
+
 
     # 伴侣信息
     st.subheader("伴侣信息")
@@ -169,6 +242,5 @@ if prompt: #字符串放在判断，如果是非空的则为True，否则为Fals
     st.session_state.messages.append({"role": "assistant", "content": full_content})
 
 
-
-
-
+    # 保存会话的历史信息
+    save_session()

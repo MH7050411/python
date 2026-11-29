@@ -1,3 +1,5 @@
+import os
+
 import streamlit as st
 from openai import OpenAI
 
@@ -37,7 +39,7 @@ for message in st.session_state.messages:
 
 # 创建HTTP client
 client = OpenAI(
-    api_key="sk-ctkjylwungtmvnohekuterenoodklqtjanrugpobpzxlebbz",
+    api_key=os.getenv("SILICON_API_KEY"),
     base_url="https://api.siliconflow.cn/v1"
 )
 
@@ -86,8 +88,3 @@ if prompt: #字符串放在判断，如果是非空的则为True，否则为Fals
 #     保存大模型返回的结果
 #     st.session_state.messages.append({"role": "assistant", "content": response.choices[0].message.content})
     st.session_state.messages.append({"role": "assistant", "content": full_content})
-
-
-
-
-
