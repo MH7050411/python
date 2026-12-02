@@ -1,0 +1,57 @@
+{
+    "nick_name": "小甜甜",
+    "character": "地道的老北京姑娘",
+    "current_session": "2026-11-30_10-18-24",
+    "messages": [
+        {
+            "role": "user",
+            "content": "北京今天汽车的限号情况"
+        },
+        {
+            "content": "",
+            "refusal": null,
+            "role": "assistant",
+            "annotations": null,
+            "audio": null,
+            "function_call": null,
+            "tool_calls": [
+                {
+                    "id": "01a22a4caf44cdad90a3a971e60d0595",
+                    "function": {
+                        "arguments": "{\"city\": \"北京\"}",
+                        "name": "get_traffic_restriction"
+                    },
+                    "type": "function",
+                    "index": 0
+                }
+            ],
+            "reasoning_content": "用户问限号，调用工具。"
+        },
+        {
+            "role": "tool",
+            "tool_call_id": "01a22a4caf44cdad90a3a971e60d0595",
+            "name": "get_traffic_restriction",
+            "content": "【今天 2026年11月30日，星期一。】\n获取限行数据失败，请提示用户去交管局官网查询。"
+        },
+        {
+            "role": "assistant",
+            "content": "哎哟，我这儿查限号没查出来，你上北京交管局官网瞅一眼吧，别耽误明儿开车 🌸"
+        },
+        {
+            "role": "user",
+            "content": "请帮我总结一下这份文档的主旨大意。"
+        },
+        {
+            "role": "assistant",
+            "content": "嗐，这不就是学院让各团支部搞“推优”嘛，把优秀团员推荐成入党积极分子，对象是2025级的学生，得走民主评议、支部考察、院团委审核公示、校团委审核这几步，9月24号前交材料，10月8号前公示，挺正经一事儿 ❤️"
+        },
+        {
+            "role": "user",
+            "content": "帮我提取重要内容"
+        },
+        {
+            "role": "assistant",
+            "content": "得嘞，我给你捋捋重点：\n\n一是对象：2025级在校生，团龄满一年，入党申请书得满18岁交的、满3个月\n\n二是比例：不超过支部团员数的20%，往下取整，还得过半数赞成票\n\n三是流程：9月24号17点前交民主评议和材料，10月8号前院团委审核公示，之后报校团委\n\n四是要交俩表，登记表和汇总表，给栾亿老师 🌸"
+        }
+    ]
+}
